@@ -6,8 +6,10 @@ use App\Http\Requests\StoreShipmentRequest;
 use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
+use App\Models\ShipmentException;
 use App\Models\User;
 use App\Services\ShipmentService;
+use App\Services\WeatherService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,25 +20,70 @@ class ShipmentController extends Controller
      * Dependency Injection: Menghubungkan Service Layer ke Controller (Slide 15)
      */
     public function __construct(
-    protected ShipmentService $shipmentService,
-    protected \App\Services\WeatherService $weatherService
-) {}
+        protected ShipmentService $shipmentService,
+        protected WeatherService $weatherService
+    ) {}
 
     /**
-     * Menampilkan daftar pengiriman (Slide 05, 10, 13)
+     * Menampilkan daftar pengiriman & data analitik dashboard (Slide 05, 10, 13)
      */
     public function index(Request $request)
     {
         $user = $request->user();
-        $query = Shipment::with(['customer', 'carrier', 'origin', 'destination']);
+        $baseQuery = Shipment::query();
 
         // ATURAN HAK AKSES SERVER-SIDE (Slide 05 & 13)
-        // Jika login sebagai Customer, HANYA TAMPILKAN kargo miliknya sendiri
+        // Jika login sebagai Customer, HANYA TAMPILKAN data kargo miliknya sendiri
         if ($user && $user->isCustomer()) {
-            $query->where('customer_id', $user->id);
+            $baseQuery->where('customer_id', $user->id);
         }
 
-        // Filter Pencarian No Resi / Notes (Slide 10)
+        // =====================================================================
+        // 1. DATA AGREGAT ANALITIK REAL-TIME DARI DATABASE (Slide 10)
+        // =====================================================================
+        $totalShipments = (clone $baseQuery)->count();
+        $inTransitCount = (clone $baseQuery)->where('status', 'IN_TRANSIT')->count();
+        $deliveredCount = (clone $baseQuery)->where('status', 'DELIVERED')->count();
+        $delayedCount   = (clone $baseQuery)->where('is_delayed', true)->count();
+
+        // Hitung On-Time Delivery Rate (%)
+        $onTimeRate = $totalShipments > 0 
+            ? round((($totalShipments - $delayedCount) / $totalShipments) * 100, 1) 
+            : 100.0;
+
+        // Hitung Kendala / Exceptions yang Masih Terbuka (OPEN / INVESTIGATING)
+        $scopedShipmentIds = (clone $baseQuery)->pluck('id');
+        $openExceptionsCount = ShipmentException::whereIn('shipment_id', $scopedShipmentIds)
+            ->whereIn('status', ['OPEN', 'INVESTIGATING'])
+            ->count();
+
+        // =====================================================================
+        // 2. DATA UNTUK CHART 1: DISTRIBUSI STATUS (Doughnut Chart)
+        // =====================================================================
+        $statuses = ['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'];
+        $statusChartData = [];
+        foreach ($statuses as $st) {
+            $statusChartData[] = (clone $baseQuery)->where('status', $st)->count();
+        }
+
+        // =====================================================================
+        // 3. DATA UNTUK CHART 2: VOLUME KARGO PER CARRIER (Bar Chart)
+        // =====================================================================
+        $carrierCounts = Carrier::withCount(['shipments' => function ($q) use ($user) {
+            if ($user && $user->isCustomer()) {
+                $q->where('customer_id', $user->id);
+            }
+        }])->get();
+
+        $carrierChartLabels = $carrierCounts->pluck('name')->toArray();
+        $carrierChartData   = $carrierCounts->pluck('shipments_count')->toArray();
+
+        // =====================================================================
+        // 4. FILTER PENCARIAN & TABEL SHIPMENTS (Slide 10)
+        // =====================================================================
+        $query = (clone $baseQuery)->with(['customer', 'carrier', 'origin', 'destination']);
+
+        // Filter No Resi / Notes
         if ($request->filled('q')) {
             $search = $request->q;
             $query->where(function ($q) use ($search) {
@@ -55,7 +102,7 @@ class ShipmentController extends Controller
             $query->where('carrier_id', $request->carrier_id);
         }
 
-        // Filter Keterlambatan (Delayed / On Time)
+        // Filter Keterlambatan
         if ($request->filled('delay_status')) {
             if ($request->delay_status === 'delayed') {
                 $query->where('is_delayed', true);
@@ -67,12 +114,38 @@ class ShipmentController extends Controller
         // Server-Side Pagination (Slide 10)
         $shipments = $query->latest()->paginate(10)->withQueryString();
 
-        // Dukungan REST API (Slide 12)
+        // Format REST API JSON (Slide 12)
         if ($request->wantsJson()) {
-            return response()->json($shipments);
+            return response()->json([
+                'analytics' => [
+                    'total_shipments'  => $totalShipments,
+                    'in_transit'       => $inTransitCount,
+                    'delivered'        => $deliveredCount,
+                    'delayed'          => $delayedCount,
+                    'on_time_rate'     => $onTimeRate,
+                    'open_exceptions'  => $openExceptionsCount,
+                ],
+                'charts' => [
+                    'status_distribution' => array_combine($statuses, $statusChartData),
+                    'carrier_volume'      => array_combine($carrierChartLabels, $carrierChartData),
+                ],
+                'shipments' => $shipments,
+            ]);
         }
 
-        return view('shipments.index', compact('shipments'));
+        return view('shipments.index', compact(
+            'shipments',
+            'totalShipments',
+            'inTransitCount',
+            'deliveredCount',
+            'delayedCount',
+            'onTimeRate',
+            'openExceptionsCount',
+            'statuses',
+            'statusChartData',
+            'carrierChartLabels',
+            'carrierChartData'
+        ));
     }
 
     /**
@@ -115,39 +188,38 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Menampilkan detail pengiriman, rute peta, dan riwayat tracking (Slide 07)
+     * Menampilkan detail pengiriman, rute peta, dan riwayat tracking (Slide 07 & 09)
      */
     public function show(Request $request, Shipment $shipment)
-{
-    Gate::authorize('view', $shipment);
+    {
+        Gate::authorize('view', $shipment);
 
-    $shipment->load([
-        'customer',
-        'carrier',
-        'origin',
-        'destination',
-        'items',
-        'trackingEvents.creator',
-        'exceptions.logger',
-    ]);
-
-    // Ambil koordinat posisi kapal terkini (atau pelabuhan asal jika belum ada tracking event)
-    $latestEvent = $shipment->latestTrackingEvent;
-    $lat = $latestEvent->latitude ?? $shipment->origin->latitude;
-    $lon = $latestEvent->longitude ?? $shipment->origin->longitude;
-
-    // Panggil External Weather API (Slide 09)
-    $weather = ($lat && $lon) ? $this->weatherService->getWeather((float) $lat, (float) $lon) : null;
-
-    if ($request->wantsJson()) {
-        return response()->json([
-            'shipment' => $shipment,
-            'weather'  => $weather,
+        $shipment->load([
+            'customer',
+            'carrier',
+            'origin',
+            'destination',
+            'items',
+            'trackingEvents.creator',
+            'exceptions.logger',
         ]);
-    }
 
-    return view('shipments.show', compact('shipment', 'weather'));
-}
+        $latestEvent = $shipment->latestTrackingEvent;
+        $lat = $latestEvent->latitude ?? $shipment->origin->latitude;
+        $lon = $latestEvent->longitude ?? $shipment->origin->longitude;
+
+        // Ambil data cuaca dari Open-Meteo API
+        $weather = ($lat && $lon) ? $this->weatherService->getWeather((float) $lat, (float) $lon) : null;
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'shipment' => $shipment,
+                'weather'  => $weather,
+            ]);
+        }
+
+        return view('shipments.show', compact('shipment', 'weather'));
+    }
 
     /**
      * Memperbarui Status Pengiriman dengan Validasi State Machine (Slide 06)
