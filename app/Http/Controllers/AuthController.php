@@ -30,7 +30,7 @@ class AuthController extends Controller
 
         // Cek autentikasi
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            if ($request->wantsJson()) {
+            if ($request->is('api/*') || $request->wantsJson()) {
                 return response()->json(['message' => 'Email atau password salah.'], 401);
             }
 
@@ -41,8 +41,8 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
-        // Jika request dari REST API / Postman (menggunakan Bearer Token)
-        if ($request->wantsJson()) {
+        // Jika request dari REST API / Postman / PowerShell (menggunakan Bearer Token)
+        if ($request->is('api/*') || $request->wantsJson()) {
             $token = $user->createToken('cargotrace_api_token')->plainTextToken;
             return response()->json([
                 'message' => 'Login berhasil!',
@@ -51,7 +51,10 @@ class AuthController extends Controller
             ]);
         }
 
-        $request->session()->regenerate();
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+
         return redirect()->intended(route('shipments.index'))->with('success', "Selamat datang kembali, {$user->name}!");
     }
 
@@ -60,15 +63,19 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
-        if ($request->user() && $request->wantsJson()) {
+        if ($request->is('api/*') || $request->wantsJson()) {
             // Hapus token API aktif
-            $request->user()->currentAccessToken()->delete();
+            if ($request->user() && $request->user()->currentAccessToken()) {
+                $request->user()->currentAccessToken()->delete();
+            }
             return response()->json(['message' => 'Logout berhasil. Token telah dicabut.']);
         }
 
         Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return redirect('/login')->with('success', 'Anda telah berhasil logout.');
     }
@@ -91,7 +98,7 @@ class AuthController extends Controller
             'role'     => 'customer', // Default role pendaftaran adalah customer
         ]);
 
-        if ($request->wantsJson()) {
+        if ($request->is('api/*') || $request->wantsJson()) {
             $token = $user->createToken('cargotrace_api_token')->plainTextToken;
             return response()->json([
                 'message' => 'Registrasi berhasil!',
