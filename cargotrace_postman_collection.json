@@ -1,0 +1,439 @@
+{
+  "info": {
+    "_postman_id": "cargotrace-api-v1",
+    "name": "CargoTrace REST API Collection",
+    "description": "Koleksi resmi REST API CargoTrace untuk Pengujian & Penilaian Final UAS Pemrograman Web 2.\nMendukung autentikasi Laravel Sanctum, manajemen kargo, tracking event, penanganan exception, dan integrasi cuaca.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login (Admin / Operator / Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "    console.log('Sanctum Bearer Token saved to collection variable!');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@cargotrace.com\",\n    \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
+            },
+            "description": "Login untuk mendapatkan Bearer Token Sanctum. Script test otomatis menyimpan token ke variabel koleksi 'token'."
+          }
+        },
+        {
+          "name": "Register New Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"PT Samudera Logistik Baru\",\n    \"email\": \"client.baru@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "register"]
+            }
+          }
+        },
+        {
+          "name": "Get Authenticated User Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user"]
+            }
+          }
+        },
+        {
+          "name": "Logout (Revoke Token)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Shipments",
+      "item": [
+        {
+          "name": "List All Shipments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments?search=&status=&carrier_id=&page=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "status", "value": "" },
+                { "key": "carrier_id", "value": "" },
+                { "key": "page", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Shipment Detail",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Shipment (Operator / Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"carrier_id\": 1,\n    \"origin_id\": 1,\n    \"destination_id\": 2,\n    \"customer_id\": 3,\n    \"service_type\": \"STANDARD\",\n    \"expected_departure\": \"2026-12-01 08:00:00\",\n    \"expected_arrival\": \"2026-12-10 18:00:00\",\n    \"items\": [\n        {\n            \"description\": \"Industrial Machinery Spares\",\n            \"quantity\": 10,\n            \"weight_kg\": 1250.5,\n            \"volume_cbm\": 8.2\n        }\n    ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments"]
+            }
+          }
+        },
+        {
+          "name": "Update Shipment Status (State Machine)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"status\": \"BOOKED\",\n    \"notes\": \"Vessel space confirmed and booked by operations team.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "1", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Tracking Events Timeline",
+      "item": [
+        {
+          "name": "Get Tracking Events by Shipment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/1/tracking",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "1", "tracking"]
+            }
+          }
+        },
+        {
+          "name": "Add Milestone Tracking Event",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"event_type\": \"MILESTONE\",\n    \"status_code\": \"VESSEL_DEPARTED\",\n    \"location_name\": \"Port of Tanjung Priok, Jakarta\",\n    \"latitude\": -6.1012,\n    \"longitude\": 106.8834,\n    \"event_time\": \"2026-11-26 10:00:00\",\n    \"description\": \"Vessel departed origin port safely heading for Singapore Strait.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/1/tracking",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "1", "tracking"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Exception & Disruption Management",
+      "item": [
+        {
+          "name": "Get Shipment Exceptions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/1/exceptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "1", "exceptions"]
+            }
+          }
+        },
+        {
+          "name": "Report Shipment Exception (Port Congestion / Delay)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"exception_type\": \"PORT_CONGESTION\",\n    \"delay_hours\": 14,\n    \"description\": \"Severe vessel berth waiting queue due to high terminal density.\",\n    \"reported_at\": \"2026-11-26 11:30:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/1/exceptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "1", "exceptions"]
+            }
+          }
+        },
+        {
+          "name": "Resolve Shipment Exception",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"resolution_notes\": \"Berth assigned at Terminal 2. Container offloaded successfully.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exceptions/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exceptions", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Weather Service Proxy",
+      "item": [
+        {
+          "name": "Get Maritime Weather (Open-Meteo Integration)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/weather?lat=-6.1012&lon=106.8834",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "weather"],
+              "query": [
+                { "key": "lat", "value": "-6.1012" },
+                { "key": "lon", "value": "106.8834" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Master Data (Admin Access)",
+      "item": [
+        {
+          "name": "Get Carriers List",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carriers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carriers"]
+            }
+          }
+        },
+        {
+          "name": "Create New Carrier (Admin Only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"HAPAG\",\n    \"name\": \"Hapag-Lloyd Container Line\",\n    \"transport_mode\": \"SEA\",\n    \"contact_email\": \"support@hapag-lloyd.com\",\n    \"contact_phone\": \"+49-40-30010\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/carriers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carriers"]
+            }
+          }
+        },
+        {
+          "name": "Get Locations List",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations"]
+            }
+          }
+        },
+        {
+          "name": "Create New Location (Admin Only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"unlocode\": \"NLRTM\",\n    \"name\": \"Port of Rotterdam\",\n    \"city\": \"Rotterdam\",\n    \"country_code\": \"NL\",\n    \"latitude\": 51.9557,\n    \"longitude\": 4.1481\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
