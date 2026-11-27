@@ -5,78 +5,96 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- KPI Summary Cards (Slide 10) -->
+    <!-- KPI Summary Cards (Warna Pendamping: Hitam, Biru Tua, Kuning, Hijau, Merah) -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <!-- Total Shipments -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 shadow-sm">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Kargo</span>
-            <div class="text-xl font-bold text-white mt-1">{{ $totalShipments }}</div>
-            <p class="text-[9px] text-slate-500 mt-0.5">Tercatat di sistem</p>
+        <!-- 1. Total Kargo: Aksen Hitam -->
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-4 shadow-sm hover:border-slate-900 transition">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider block">Total Kargo</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
+            </div>
+            <div class="text-2xl font-black text-slate-900 mt-1">{{ $totalShipments }}</div>
+            <p class="text-[10px] text-slate-500 mt-0.5 font-medium">Tercatat di sistem</p>
         </div>
 
-        <!-- In Transit -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 shadow-sm">
-            <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider block">In Transit</span>
-            <div class="text-xl font-bold text-cyan-300 mt-1">{{ $inTransitCount }}</div>
-            <p class="text-[9px] text-slate-500 mt-0.5">Sedang jalan</p>
+        <!-- 2. In Transit: Aksen Biru Tua (Deep Navy) -->
+        <div class="bg-white border-2 border-blue-300 rounded-xl p-4 shadow-sm hover:border-blue-900 transition">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-blue-900 uppercase tracking-wider block">In Transit</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-900"></span>
+            </div>
+            <div class="text-2xl font-black text-blue-950 mt-1">{{ $inTransitCount }}</div>
+            <p class="text-[10px] text-blue-700 mt-0.5 font-medium">Sedang berlayar</p>
         </div>
 
-        <!-- Delayed -->
-        <div class="bg-slate-900 border border-amber-900/40 rounded-xl p-3.5 shadow-sm bg-amber-950/10">
-            <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">Delayed</span>
-            <div class="text-xl font-bold text-amber-300 mt-1">{{ $delayedCount }}</div>
-            <p class="text-[9px] text-amber-300/60 mt-0.5">ETA > Expected</p>
+        <!-- 3. Delayed: Aksen Kuning / Amber Tegas -->
+        <div class="bg-amber-50/80 border-2 border-amber-400 rounded-xl p-4 shadow-sm hover:border-amber-600 transition">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-amber-900 uppercase tracking-wider block">Delayed</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            </div>
+            <div class="text-2xl font-black text-amber-900 mt-1">{{ $delayedCount }}</div>
+            <p class="text-[10px] text-amber-800 mt-0.5 font-medium">ETA > Expected</p>
         </div>
 
-        <!-- Delivered -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 shadow-sm">
-            <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">Delivered</span>
-            <div class="text-xl font-bold text-emerald-300 mt-1">{{ $deliveredCount }}</div>
-            <p class="text-[9px] text-slate-500 mt-0.5">Sukses diterima</p>
+        <!-- 4. Delivered: Aksen Hijau Emerald -->
+        <div class="bg-emerald-50/80 border-2 border-emerald-400 rounded-xl p-4 shadow-sm hover:border-emerald-600 transition">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-emerald-900 uppercase tracking-wider block">Delivered</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            </div>
+            <div class="text-2xl font-black text-emerald-900 mt-1">{{ $deliveredCount }}</div>
+            <p class="text-[10px] text-emerald-800 mt-0.5 font-medium">Sukses diterima</p>
         </div>
 
-        <!-- Open Exceptions (Slide 08) -->
-        <div class="bg-slate-900 border border-rose-900/40 rounded-xl p-3.5 shadow-sm bg-rose-950/10">
-            <span class="text-[10px] font-bold text-rose-400 uppercase tracking-wider block">Kendala Aktif</span>
-            <div class="text-xl font-bold text-rose-300 mt-1">{{ $openExceptionsCount }}</div>
-            <p class="text-[9px] text-rose-300/60 mt-0.5">Open Exceptions</p>
+        <!-- 5. Open Exceptions: Aksen Merah Menyala -->
+        <div class="bg-red-50/80 border-2 border-red-400 rounded-xl p-4 shadow-sm hover:border-red-600 transition">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-red-900 uppercase tracking-wider block">Kendala Aktif</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+            </div>
+            <div class="text-2xl font-black text-red-900 mt-1">{{ $openExceptionsCount }}</div>
+            <p class="text-[10px] text-red-800 mt-0.5 font-medium">Open Exceptions</p>
         </div>
 
-        <!-- On-Time Rate (Slide 10) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 shadow-sm">
-            <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">On-Time Rate</span>
-            <div class="text-xl font-bold text-indigo-300 mt-1">{{ $onTimeRate }}%</div>
-            <p class="text-[9px] text-slate-500 mt-0.5">Target &gt;90%</p>
+        <!-- 6. On-Time Rate: Aksen Hitam & Hijau -->
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-4 shadow-sm hover:border-slate-900 transition">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-700 uppercase tracking-wider block">On-Time Rate</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            </div>
+            <div class="text-2xl font-black text-slate-900 mt-1">{{ $onTimeRate }}%</div>
+            <p class="text-[10px] text-slate-500 mt-0.5 font-medium">Target &gt;90%</p>
         </div>
     </div>
 
     <!-- ================================================================= -->
-    <!-- ANALYTICS CHARTS SECTION (Chart.js - Slide 10 & 14)               -->
+    <!-- ANALYTICS CHARTS SECTION (Chart.js)                              -->
     <!-- ================================================================= -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
         <!-- Chart 1: Status Lifecycle Distribution (Doughnut Chart) -->
-        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-            <div class="border-b border-slate-800 pb-3 mb-2 flex items-center justify-between">
+        <div class="lg:col-span-5 bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+            <div class="border-b border-slate-200 pb-3 mb-2 flex items-center justify-between">
                 <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-white">Distribusi Status Kargo</h3>
-                    <p class="text-[10px] text-slate-400">Proporsi tahapan lifecycle pengiriman aktif</p>
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-900">Distribusi Status Kargo</h3>
+                    <p class="text-[11px] text-slate-500 font-medium">Proporsi tahapan lifecycle pengiriman aktif</p>
                 </div>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-blue-900/40 text-blue-300 border border-blue-700/40 font-mono">Chart.js</span>
+                <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-950 font-bold border border-blue-300">Chart.js</span>
             </div>
             <div class="relative h-60 flex items-center justify-center">
                 <canvas id="statusChart"></canvas>
             </div>
         </div>
 
-        <!-- Chart 2: Volume Kargo per Carrier (Bar Chart) -->
-        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-            <div class="border-b border-slate-800 pb-3 mb-2 flex items-center justify-between">
+        <!-- Chart 2: Volume Kargo per Carrier (Bar Chart Biru Tua) -->
+        <div class="lg:col-span-7 bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+            <div class="border-b border-slate-200 pb-3 mb-2 flex items-center justify-between">
                 <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-white">Volume Kargo per Maskapai (Carriers)</h3>
-                    <p class="text-[10px] text-slate-400">Jumlah kontainer yang ditangani masing-masing operator</p>
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-900">Volume Kargo per Maskapai (Carriers)</h3>
+                    <p class="text-[11px] text-slate-500 font-medium">Jumlah kontainer yang ditangani masing-masing operator</p>
                 </div>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-900/40 text-indigo-300 border border-indigo-700/40 font-mono">Real Database</span>
+                <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-900 text-white font-bold">Real Database</span>
             </div>
             <div class="relative h-60">
                 <canvas id="carrierChart"></canvas>
@@ -86,26 +104,26 @@
     </div>
 
     <!-- ================================================================= -->
-    <!-- SHIPMENT DATA TABLE WITH SEARCH & FILTERS (Slide 10)              -->
+    <!-- SHIPMENT DATA TABLE WITH SEARCH & FILTERS                        -->
     <!-- ================================================================= -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+    <div class="bg-white border-2 border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         
         <!-- Controls Header -->
-        <div class="p-4 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="p-4 border-b-2 border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50">
             <div>
-                <h2 class="text-sm font-semibold text-white">Daftar Pengiriman Kargo (Live Database)</h2>
-                <p class="text-xs text-slate-400">Menampilkan kargo aktif sesuai wewenang role Anda ({{ auth()->user()->role }})</p>
+                <h2 class="text-sm font-black text-blue-950">Daftar Pengiriman Kargo</h2>
+                <p class="text-xs text-slate-500 font-medium">Menampilkan kargo aktif sesuai wewenang role: <strong class="text-black uppercase">{{ auth()->user()->role }}</strong></p>
             </div>
 
             <!-- Filter & Search Form -->
             <form action="{{ route('shipments.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
-                <!-- Search -->
+                <!-- Search Input -->
                 <div class="relative">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari No. Resi..." class="bg-slate-800 border border-slate-700 text-xs rounded-lg pl-3 pr-3 py-1.5 text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 w-44">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari No. Resi..." class="bg-white border-2 border-slate-300 text-xs font-medium rounded-xl pl-3 pr-3 py-2 text-black focus:outline-none focus:border-blue-950 w-48 transition">
                 </div>
 
                 <!-- Status Filter -->
-                <select name="status" onchange="this.form.submit()" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none">
+                <select name="status" onchange="this.form.submit()" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
                     <option value="">Semua Status</option>
                     @foreach ($statuses as $st)
                         <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ $st }}</option>
@@ -113,20 +131,20 @@
                 </select>
 
                 <!-- Delay Condition Filter -->
-                <select name="delay_status" onchange="this.form.submit()" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none">
+                <select name="delay_status" onchange="this.form.submit()" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
                     <option value="">Semua Kondisi</option>
                     <option value="on_time" {{ request('delay_status') === 'on_time' ? 'selected' : '' }}>Tepat Waktu (On Time)</option>
                     <option value="delayed" {{ request('delay_status') === 'delayed' ? 'selected' : '' }}>Mengalami Keterlambatan</option>
                 </select>
 
-                <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium transition">
+                <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition shadow-sm">
                     Cari
                 </button>
 
-                <!-- Tombol Buat Shipment Baru (Khusus Admin & Operator - Slide 05 & 13) -->
+                <!-- Tombol Buat Shipment Baru (Biru Tua) -->
                 @if (auth()->user()->isAdmin() || auth()->user()->isOperator())
-                <a href="{{ route('shipments.create') }}" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1 shadow-sm transition">
-                    <span>+ Buat Shipment</span>
+                <a href="{{ route('shipments.create') }}" class="px-4 py-2 bg-blue-950 hover:bg-black text-white rounded-xl text-xs font-black flex items-center space-x-1 shadow-md transition border border-slate-900">
+                    <span>➕ Buat Shipment</span>
                 </a>
                 @endif
             </form>
@@ -134,69 +152,69 @@
 
         <!-- Table Data -->
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-300">
-                <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider text-[11px] border-b border-slate-800 font-semibold">
+            <table class="w-full text-left text-xs text-slate-800">
+                <thead class="bg-slate-900 text-white uppercase tracking-wider text-[11px] font-extrabold">
                     <tr>
-                        <th class="px-4 py-3">Shipment No.</th>
-                        <th class="px-4 py-3">Customer</th>
-                        <th class="px-4 py-3">Carrier / Route</th>
-                        <th class="px-4 py-3">Expected vs ETA</th>
-                        <th class="px-4 py-3">Status Lifecycle</th>
-                        <th class="px-4 py-3">Delay Severity</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
+                        <th class="px-4 py-3.5">Shipment No.</th>
+                        <th class="px-4 py-3.5">Customer</th>
+                        <th class="px-4 py-3.5">Carrier / Route</th>
+                        <th class="px-4 py-3.5">Expected vs ETA</th>
+                        <th class="px-4 py-3.5">Status Lifecycle</th>
+                        <th class="px-4 py-3.5">Delay Severity</th>
+                        <th class="px-4 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/60">
+                <tbody class="divide-y divide-slate-200">
                     @forelse ($shipments as $shipment)
-                    <tr class="hover:bg-slate-800/40 transition">
-                        <td class="px-4 py-3.5 font-mono font-medium text-blue-400">
+                    <tr class="hover:bg-amber-50/30 transition">
+                        <td class="px-4 py-3.5 font-mono font-black text-blue-950">
                             {{ $shipment->shipment_number }}
                         </td>
                         <td class="px-4 py-3.5">
-                            <div class="font-medium text-white">{{ $shipment->customer->name }}</div>
-                            <div class="text-[11px] text-slate-500">{{ $shipment->items->count() }} item kargo tercatat</div>
+                            <div class="font-bold text-slate-900">{{ $shipment->customer->name }}</div>
+                            <div class="text-[11px] text-slate-500 font-medium">{{ $shipment->items->count() }} item kargo tercatat</div>
                         </td>
                         <td class="px-4 py-3.5">
-                            <div class="text-slate-200 font-medium">{{ $shipment->carrier->name }}</div>
-                            <div class="text-[11px] text-slate-400">
+                            <div class="text-slate-900 font-bold">{{ $shipment->carrier->name }}</div>
+                            <div class="text-[11px] text-slate-600 font-medium">
                                 {{ $shipment->origin->unlocode }} ({{ $shipment->origin->city }}) ➔ {{ $shipment->destination->unlocode }} ({{ $shipment->destination->city }})
                             </div>
                         </td>
                         <td class="px-4 py-3.5">
-                            <div class="text-slate-400">Exp: {{ $shipment->expected_arrival->format('d M, H:i') }}</div>
+                            <div class="text-slate-600 font-medium">Exp: {{ $shipment->expected_arrival->format('d M, H:i') }}</div>
                             @if ($shipment->is_delayed)
-                                <div class="text-amber-400 font-semibold">
+                                <div class="text-amber-900 font-black">
                                     ETA: {{ $shipment->estimated_arrival->format('d M, H:i') }} (+{{ $shipment->delay_hours }}h)
                                 </div>
                             @else
-                                <div class="text-emerald-400 font-medium">On Schedule ✓</div>
+                                <div class="text-emerald-700 font-bold">On Schedule ✓</div>
                             @endif
                         </td>
                         <td class="px-4 py-3.5">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold
-                                {{ $shipment->status === 'DELIVERED' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-blue-500/10 text-blue-400 border border-blue-500/30' }}">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold
+                                {{ $shipment->status === 'DELIVERED' ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-blue-100 text-blue-950 border border-blue-400' }}">
                                 {{ $shipment->status }}
                             </span>
                         </td>
                         <td class="px-4 py-3.5">
                             @if ($shipment->is_delayed)
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold
-                                    {{ $shipment->delay_severity === 'HIGH' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30' }}">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black
+                                    {{ $shipment->delay_severity === 'HIGH' ? 'bg-red-100 text-red-950 border border-red-400' : 'bg-amber-100 text-amber-950 border border-amber-400' }}">
                                     {{ $shipment->delay_severity }} (+{{ $shipment->delay_hours }} Jam)
                                 </span>
                             @else
-                                <span class="text-slate-500 text-[11px]">-</span>
+                                <span class="text-slate-400 text-[11px] font-bold">-</span>
                             @endif
                         </td>
                         <td class="px-4 py-3.5 text-right">
-                            <a href="{{ route('shipments.show', $shipment->id) }}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-blue-400 border border-slate-700 rounded-lg text-xs font-medium transition inline-block">
+                            <a href="{{ route('shipments.show', $shipment->id) }}" class="px-3.5 py-1.5 bg-blue-950 hover:bg-black text-white rounded-lg text-xs font-bold transition shadow-sm inline-block">
                                 Detail & Peta ➔
                             </a>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="text-center py-8 text-slate-500 text-xs">
+                        <td colspan="7" class="text-center py-8 text-slate-500 text-xs font-medium">
                             Tidak ditemukan data pengiriman yang sesuai filter.
                         </td>
                     </tr>
@@ -205,8 +223,8 @@
             </table>
         </div>
 
-        <!-- Server-Side Pagination Footer (Slide 10) -->
-        <div class="px-4 py-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs text-slate-400">
+        <!-- Server-Side Pagination Footer -->
+        <div class="px-4 py-3 border-t-2 border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600 font-medium">
             <div>
                 Menampilkan data ke-<strong>{{ $shipments->firstItem() ?? 0 }}</strong> sampai <strong>{{ $shipments->lastItem() ?? 0 }}</strong> dari total <strong>{{ $shipments->total() }}</strong> shipment
             </div>
@@ -224,7 +242,7 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         // -------------------------------------------------------------
-        // CHART 1: DOUGHNUT CHART DISTRIBUSI STATUS (Slide 10 & 14)
+        // CHART 1: DOUGHNUT CHART DISTRIBUSI STATUS
         // -------------------------------------------------------------
         const statusCtx = document.getElementById('statusChart').getContext('2d');
         new Chart(statusCtx, {
@@ -235,12 +253,12 @@
                     data: @json($statusChartData),
                     backgroundColor: [
                         '#64748b', // CREATED (slate)
-                        '#818cf8', // BOOKED (indigo)
-                        '#38bdf8', // PICKED_UP (sky)
-                        '#3b82f6', // IN_TRANSIT (blue)
+                        '#0284c7', // BOOKED (sky)
+                        '#f59e0b', // PICKED_UP (amber)
+                        '#172554', // IN_TRANSIT (deep navy)
                         '#10b981'  // DELIVERED (emerald)
                     ],
-                    borderColor: '#0f172a',
+                    borderColor: '#ffffff',
                     borderWidth: 3,
                     hoverOffset: 6
                 }]
@@ -252,8 +270,8 @@
                     legend: {
                         position: 'right',
                         labels: {
-                            color: '#cbd5e1',
-                            font: { size: 11 },
+                            color: '#1e293b',
+                            font: { size: 11, weight: 'bold' },
                             boxWidth: 12,
                             padding: 10
                         }
@@ -264,7 +282,7 @@
         });
 
         // -------------------------------------------------------------
-        // CHART 2: BAR CHART VOLUME KARGO PER CARRIER (Slide 10 & 14)
+        // CHART 2: BAR CHART VOLUME KARGO PER CARRIER (Deep Navy)
         // -------------------------------------------------------------
         const carrierCtx = document.getElementById('carrierChart').getContext('2d');
         new Chart(carrierCtx, {
@@ -274,8 +292,8 @@
                 datasets: [{
                     label: 'Jumlah Kargo Kontainer',
                     data: @json($carrierChartData),
-                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                    borderColor: '#3b82f6',
+                    backgroundColor: '#172554',
+                    borderColor: '#0f172a',
                     borderWidth: 1.5,
                     borderRadius: 6,
                     maxBarThickness: 38
@@ -286,13 +304,13 @@
                 maintainAspectRatio: false,
                 scales: {
                     x: {
-                        ticks: { color: '#94a3b8', font: { size: 11 } },
+                        ticks: { color: '#334155', font: { size: 11, weight: 'bold' } },
                         grid: { display: false }
                     },
                     y: {
                         beginAtZero: true,
-                        ticks: { color: '#94a3b8', font: { size: 11 }, stepSize: 1 },
-                        grid: { color: 'rgba(51, 65, 85, 0.4)' }
+                        ticks: { color: '#334155', font: { size: 11, weight: 'bold' }, stepSize: 1 },
+                        grid: { color: '#e2e8f0' }
                     }
                 },
                 plugins: {
