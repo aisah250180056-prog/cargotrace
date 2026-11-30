@@ -6,9 +6,11 @@ use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ShipmentController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Utama Publik -> Redirect ke login / tracking publik
+// Halaman Utama Publik -> Redirect ke dashboard jika login, atau ke login jika belum
 Route::get('/', function () {
-    return redirect()->route('login');
+    return auth()->check()
+        ? redirect()->route('shipments.index')
+        : redirect()->route('login');
 });
 
 // Autentikasi Web
