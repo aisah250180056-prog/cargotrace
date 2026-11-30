@@ -45,6 +45,11 @@
 
             <!-- Navigation Links -->
             @auth
+                            @if(auth()->user()->isAdmin())
+                <a href="{{ route('audit-logs.index') }}" class="px-3.5 py-1.5 text-xs font-bold rounded-lg {{ request()->routeIs('audit-logs.*') ? 'bg-blue-950 text-white shadow-sm' : 'text-slate-700 hover:text-black hover:bg-slate-100' }} transition">
+                    🛡️ Audit Trail
+                </a>
+                @endif
             <nav class="hidden md:flex items-center space-x-1">
                 <a href="{{ route('shipments.index') }}" class="px-3.5 py-1.5 text-xs font-bold rounded-lg {{ request()->routeIs('shipments.*') ? 'bg-blue-950 text-white shadow-sm' : 'text-slate-700 hover:text-black hover:bg-slate-100' }} transition">
                     📦 Dashboard & Kargo

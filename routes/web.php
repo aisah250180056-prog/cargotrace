@@ -42,5 +42,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store');
         Route::post('/locations', [LocationController::class, 'store'])->name('locations.store');
+        Route::middleware('role:admin')->group(function () {
+        Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store');
+        Route::post('/locations', [LocationController::class, 'store'])->name('locations.store');
+        Route::get('/audit-logs', [\App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs.index');
+    });
     });
 });

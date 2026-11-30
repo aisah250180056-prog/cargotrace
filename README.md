@@ -3,11 +3,16 @@
 > **Web Programming 2 • Final Term Project (UAS)**  
 > *An enterprise-grade logistics visibility platform built with Laravel 12, MySQL, REST API, Tailwind CSS, Leaflet.js, Open-Meteo Weather API, Chart.js, and Service Layer architecture.*
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Railway-0B0D0E?style=flat&logo=railway&logoColor=white)](https://cargotrace-production-0e21de7e.up.railway.app)
+[![API Status](https://img.shields.io/badge/API-Operational-brightgreen?style=flat)](https://cargotrace-production-0e21de7e.up.railway.app/api/shipments)
 [![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat&logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat&logo=php&logoColor=white)](https://php.net)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
 [![Leaflet](https://img.shields.io/badge/Leaflet.js-Mapping-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com)
 [![Tests](https://img.shields.io/badge/PHPUnit-12%20Passed%20(38%20Assertions)-brightgreen?style=flat&logo=php)](tests)
+
+> 🌐 **Live Production URL:** [https://cargotrace-production-0e21de7e.up.railway.app](https://cargotrace-production-0e21de7e.up.railway.app)  
+> *Deployed & hosted 24/7 on Railway via Docker + Apache + PHP 8.2 with instant 1-Click Demo Login.*
 
 ---
 
@@ -204,41 +209,26 @@ Open your browser at `http://127.0.0.1:8000`.
 
 ---
 
-## 🌐 Live Cloud Deployment Guide
+## 🌐 Live Cloud Deployment (Railway Production)
 
-CargoTrace is production-ready for deployment to modern cloud platforms:
+CargoTrace is fully deployed and accessible 24/7 on Railway using a multi-stage Docker container architecture:
 
-### Option A: Modern Cloud Hosting (Render / Railway)
-1. Provision a free MySQL database instance on **Clever Cloud** (MySQL Free Tier 10MB) or **Aiven**.
-2. Connect your GitHub repository to **Render** (Web Service) or **Railway**.
-3. Set the required Environment Variables in the cloud dashboard:
-   - `APP_ENV=production`
-   - `APP_DEBUG=false`
-   - `APP_KEY=base64:...`
-   - `DB_CONNECTION=mysql`
-   - `DB_HOST=<cloud_db_host>`
-   - `DB_DATABASE=<cloud_db_name>`
-   - `DB_USERNAME=<cloud_db_user>`
-   - `DB_PASSWORD=<cloud_db_password>`
-4. Build Command:
-   ```bash
-   composer install --no-dev --optimize-autoloader && npm install && npm run build
-   ```
-5. Start Command:
-   ```bash
-   php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=$PORT
-   ```
+🔗 **Production URL:** [https://cargotrace-production-0e21de7e.up.railway.app](https://cargotrace-production-0e21de7e.up.railway.app)
 
-### Option B: Shared Hosting (cPanel)
-1. Archive the project folder (excluding `node_modules`).
-2. Upload and extract outside `public_html` (e.g., `/home/username/cargotrace`).
-3. Move the contents of `public/` into `public_html/`.
-4. Update `public_html/index.php` to point to the correct vendor and bootstrap paths:
-   ```php
-   require __DIR__.'/../cargotrace/vendor/autoload.php';
-   $app = require_once __DIR__.'/../cargotrace/bootstrap/app.php';
-   ```
-5. Create the database in cPanel MySQL and import the database schema or run migrations via cPanel Terminal/SSH.
+### Active Deployment Stack on Railway:
+- **Runtime:** Docker Container (`php:8.2-apache` + `Node 20` Vite Build)
+- **Web Server:** Apache 2.4 with `mod_rewrite` enabled and HTTPS forced via SSL reverse proxy
+- **Database:** Automated database migration and seeder provisioning on container startup
+- **REST API Base URL:** `https://cargotrace-production-0e21de7e.up.railway.app/api`
+
+### Cloud Environment Configuration:
+The deployment utilizes the following production environment settings:
+- `APP_ENV=production`
+- `APP_DEBUG=false`
+- `APP_URL=https://cargotrace-production-0e21de7e.up.railway.app`
+- `SESSION_DRIVER=database`
+- `CACHE_STORE=database`
+- `SANCTUM_STATEFUL_DOMAINS=cargotrace-production-0e21de7e.up.railway.app`
 
 ---
 
