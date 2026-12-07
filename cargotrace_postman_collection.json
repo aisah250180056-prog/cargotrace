@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "cargotrace-api-v1",
     "name": "CargoTrace REST API Collection",
-    "description": "Koleksi resmi REST API CargoTrace untuk Pengujian & Penilaian Final UAS Pemrograman Web 2.\nMendukung autentikasi Laravel Sanctum, manajemen kargo, tracking event, penanganan exception, dan integrasi cuaca.",
+    "description": "Koleksi resmi REST API CargoTrace untuk Pengujian & Penilaian Final UAS Pemrograman Web 2.\nDefault baseUrl mengarah ke live production Railway (bisa diganti ke http://127.0.0.1:8000 untuk pengujian lokal).\nMendukung autentikasi Laravel Sanctum, manajemen kargo (CRUD + State Machine), tracking event, penanganan exception, notifikasi, dan integrasi cuaca Open-Meteo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://127.0.0.1:8000",
+      "value": "https://cargotrace-production-0e21de7e.up.railway.app",
       "type": "string"
     },
     {
@@ -117,7 +117,7 @@
       "name": "2. Shipments",
       "item": [
         {
-          "name": "List All Shipments",
+          "name": "List All Shipments (Filter, Sort & Pagination)",
           "request": {
             "auth": {
               "type": "bearer",
@@ -128,13 +128,16 @@
               { "key": "Accept", "value": "application/json", "type": "text" }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/shipments?search=&status=&carrier_id=&page=1",
+              "raw": "{{baseUrl}}/api/shipments?q=&status=&carrier_id=&delay_status=&sort_by=created_at&sort_dir=desc&page=1",
               "host": ["{{baseUrl}}"],
               "path": ["api", "shipments"],
               "query": [
-                { "key": "search", "value": "" },
+                { "key": "q", "value": "" },
                 { "key": "status", "value": "" },
                 { "key": "carrier_id", "value": "" },
+                { "key": "delay_status", "value": "" },
+                { "key": "sort_by", "value": "created_at" },
+                { "key": "sort_dir", "value": "desc" },
                 { "key": "page", "value": "1" }
               ]
             }
@@ -172,12 +175,35 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"carrier_id\": 1,\n    \"origin_id\": 1,\n    \"destination_id\": 2,\n    \"customer_id\": 3,\n    \"service_type\": \"STANDARD\",\n    \"expected_departure\": \"2026-12-01 08:00:00\",\n    \"expected_arrival\": \"2026-12-10 18:00:00\",\n    \"items\": [\n        {\n            \"description\": \"Industrial Machinery Spares\",\n            \"quantity\": 10,\n            \"weight_kg\": 1250.5,\n            \"volume_cbm\": 8.2\n        }\n    ]\n}"
+              "raw": "{\n    \"customer_id\": 3,\n    \"carrier_id\": 1,\n    \"origin_id\": 1,\n    \"destination_id\": 2,\n    \"expected_departure\": \"2026-12-08 08:00:00\",\n    \"expected_arrival\": \"2026-12-15 18:00:00\",\n    \"notes\": \"Industrial spares priority consignment.\",\n    \"items\": [\n        {\n            \"item_name\": \"Industrial Machinery Spares\",\n            \"quantity\": 10,\n            \"weight_kg\": 1250.5,\n            \"volume_cbm\": 8.2,\n            \"hs_code\": \"8483.40.90\",\n            \"is_dangerous_goods\": false\n        }\n    ]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/shipments",
               "host": ["{{baseUrl}}"],
               "path": ["api", "shipments"]
+            }
+          }
+        },
+        {
+          "name": "Update Shipment Details (PUT - Operator / Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"notes\": \"Updated operational routing instruction via REST API.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "1"]
             }
           }
         },
@@ -198,9 +224,27 @@
               "raw": "{\n    \"status\": \"BOOKED\",\n    \"notes\": \"Vessel space confirmed and booked by operations team.\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/shipments/1/status",
+              "raw": "{{baseUrl}}/api/shipments/2/status",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "shipments", "1", "status"]
+              "path": ["api", "shipments", "2", "status"]
+            }
+          }
+        },
+        {
+          "name": "Delete Shipment (Soft Delete - Admin Only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/3",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "3"]
             }
           }
         }
@@ -241,7 +285,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"event_type\": \"MILESTONE\",\n    \"status_code\": \"VESSEL_DEPARTED\",\n    \"location_name\": \"Port of Tanjung Priok, Jakarta\",\n    \"latitude\": -6.1012,\n    \"longitude\": 106.8834,\n    \"event_time\": \"2026-11-26 10:00:00\",\n    \"description\": \"Vessel departed origin port safely heading for Singapore Strait.\"\n}"
+              "raw": "{\n    \"event_type\": \"MILESTONE\",\n    \"status_code\": \"SUEZ_TRANSIT\",\n    \"location_name\": \"Suez Canal Northbound Convoy\",\n    \"latitude\": 30.5852,\n    \"longitude\": 32.2654,\n    \"event_time\": \"2026-12-07 10:00:00\",\n    \"description\": \"Vessel cleared Suez Canal northbound convoy.\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/shipments/1/tracking",
@@ -287,7 +331,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"exception_type\": \"PORT_CONGESTION\",\n    \"delay_hours\": 14,\n    \"description\": \"Severe vessel berth waiting queue due to high terminal density.\",\n    \"reported_at\": \"2026-11-26 11:30:00\"\n}"
+              "raw": "{\n    \"exception_type\": \"PORT_CONGESTION\",\n    \"delay_impact_hours\": 14,\n    \"root_cause\": \"Severe vessel berth waiting queue due to high terminal density.\",\n    \"resolution_notes\": \"Monitoring berth queue schedule.\",\n    \"detected_at\": \"2026-12-07 11:30:00\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/shipments/1/exceptions",
@@ -310,7 +354,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"resolution_notes\": \"Berth assigned at Terminal 2. Container offloaded successfully.\"\n}"
+              "raw": "{\n    \"status\": \"RESOLVED\",\n    \"resolution_notes\": \"Berth assigned at Terminal 2. Container offloaded successfully.\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/exceptions/1",
@@ -322,7 +366,7 @@
       ]
     },
     {
-      "name": "5. Weather Service Proxy",
+      "name": "5. Weather & Notifications",
       "item": [
         {
           "name": "Get Maritime Weather (Open-Meteo Integration)",
@@ -343,6 +387,24 @@
                 { "key": "lat", "value": "-6.1012" },
                 { "key": "lon", "value": "106.8834" }
               ]
+            }
+          }
+        },
+        {
+          "name": "Get User Notifications",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "notifications"]
             }
           }
         }
@@ -383,7 +445,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"code\": \"HAPAG\",\n    \"name\": \"Hapag-Lloyd Container Line\",\n    \"transport_mode\": \"SEA\",\n    \"contact_email\": \"support@hapag-lloyd.com\",\n    \"contact_phone\": \"+49-40-30010\"\n}"
+              "raw": "{\n    \"code\": \"HAPAG\",\n    \"name\": \"Hapag-Lloyd Container Line\",\n    \"transport_mode\": \"SEA\",\n    \"contact_email\": \"support@hapag-lloyd.com\",\n    \"is_active\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/carriers",
@@ -424,7 +486,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"unlocode\": \"NLRTM\",\n    \"name\": \"Port of Rotterdam\",\n    \"city\": \"Rotterdam\",\n    \"country_code\": \"NL\",\n    \"latitude\": 51.9557,\n    \"longitude\": 4.1481\n}"
+              "raw": "{\n    \"unlocode\": \"JPTYO\",\n    \"name\": \"Port of Tokyo\",\n    \"city\": \"Tokyo\",\n    \"country_code\": \"JP\",\n    \"latitude\": 35.6194,\n    \"longitude\": 139.7797\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/locations",

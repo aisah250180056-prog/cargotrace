@@ -37,6 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/shipments', [ShipmentController::class, 'index']);
     Route::post('/shipments', [ShipmentController::class, 'store']);
     Route::get('/shipments/{shipment}', [ShipmentController::class, 'show']);
+    Route::match(['put', 'patch'], '/shipments/{shipment}', [ShipmentController::class, 'update']);
+    Route::delete('/shipments/{shipment}', [ShipmentController::class, 'destroy']);
     Route::patch('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus']);
 
     // Carriers & Locations Endpoints

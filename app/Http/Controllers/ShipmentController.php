@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreShipmentRequest;
+use App\Http\Requests\UpdateShipmentRequest;
 use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
@@ -298,5 +299,49 @@ class ShipmentController extends Controller
 
             return redirect()->back()->withErrors(['status' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Memperbarui data pengiriman (PUT/PATCH /api/shipments/{id} - Slide 12)
+     */
+    public function update(UpdateShipmentRequest $request, Shipment $shipment)
+    {
+        Gate::authorize('update', $shipment);
+
+        $updated = $this->shipmentService->updateShipment(
+            $shipment,
+            $request->validated(),
+            $request->user()->id
+        );
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message'  => 'Data pengiriman berhasil diperbarui!',
+                'shipment' => $updated,
+            ]);
+        }
+
+        return redirect()->route('shipments.show', $updated->id)
+            ->with('success', "Data pengiriman {$updated->shipment_number} berhasil diperbarui!");
+    }
+
+    /**
+     * Menghapus data pengiriman secara Soft Delete (Hanya Admin - DELETE /api/shipments/{id} - Slide 12)
+     */
+    public function destroy(Request $request, Shipment $shipment)
+    {
+        Gate::authorize('delete', $shipment);
+
+        $number = $shipment->shipment_number;
+        $this->shipmentService->deleteShipment($shipment, $request->user()->id);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => "Shipment {$number} berhasil dihapus (soft delete).",
+            ]);
+        }
+
+        return redirect()->route('shipments.index')
+            ->with('success', "Shipment {$number} berhasil dihapus!");
     }
 }

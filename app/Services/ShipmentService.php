@@ -13,6 +13,10 @@ use Illuminate\Support\Str;
 
 class ShipmentService
 {
+    public function __construct(
+        protected EtaService $etaService
+    ) {}
+
     /**
      * Definisi State Machine: Transisi status yang valid (Slide 06)
      */
@@ -145,6 +149,55 @@ class ShipmentService
             }
 
             return $shipment;
+        });
+    }
+
+    /**
+     * Memperbarui informasi Shipment & menghitung ulang delay bila tanggal berubah (Slide 12)
+     */
+    public function updateShipment(Shipment $shipment, array $data, int $userId): Shipment
+    {
+        return DB::transaction(function () use ($shipment, $data, $userId) {
+            $oldValues = $shipment->only(array_keys($data));
+
+            $shipment->update($data);
+
+            if (isset($data['expected_arrival']) || array_key_exists('estimated_arrival', $data)) {
+                $this->etaService->recalculateDelay($shipment->fresh());
+            }
+
+            AuditLog::create([
+                'user_id'     => $userId,
+                'action'      => 'UPDATE_SHIPMENT',
+                'entity_type' => Shipment::class,
+                'entity_id'   => $shipment->id,
+                'old_values'  => $oldValues,
+                'new_values'  => $data,
+                'ip_address'  => request()->ip() ?? '127.0.0.1',
+            ]);
+
+            return $shipment->fresh(['customer', 'carrier', 'origin', 'destination', 'items']);
+        });
+    }
+
+    /**
+     * Menghapus Shipment secara Soft Delete & mencatat Audit Log (Hanya Admin - Slide 12)
+     */
+    public function deleteShipment(Shipment $shipment, int $userId): void
+    {
+        DB::transaction(function () use ($shipment, $userId) {
+            $snapshot = $shipment->only(['shipment_number', 'status', 'customer_id']);
+
+            $shipment->delete();
+
+            AuditLog::create([
+                'user_id'     => $userId,
+                'action'      => 'DELETE_SHIPMENT',
+                'entity_type' => Shipment::class,
+                'entity_id'   => $shipment->id,
+                'old_values'  => $snapshot,
+                'ip_address'  => request()->ip() ?? '127.0.0.1',
+            ]);
         });
     }
 }
