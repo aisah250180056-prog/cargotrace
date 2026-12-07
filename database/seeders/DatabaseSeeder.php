@@ -252,5 +252,66 @@ class DatabaseSeeder extends Seeder
             'ip_address'  => '127.0.0.1',
             'user_agent'  => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
         ]);
+
+        // Shipment 2: Delivered tepat waktu (untuk melengkapi analitik & filter dashboard Slide 10)
+        $shipment2 = Shipment::firstOrCreate(
+            ['shipment_number' => 'CT-2026-0892'],
+            [
+                'customer_id'        => $customer->id,
+                'carrier_id'         => $cma->id,
+                'origin_id'          => $priok->id,
+                'destination_id'     => $singapore->id,
+                'status'             => 'DELIVERED',
+                'expected_departure' => $now->copy()->subDays(10),
+                'expected_arrival'   => $now->copy()->subDays(7),
+                'estimated_arrival'  => $now->copy()->subDays(7),
+                'actual_arrival'     => $now->copy()->subDays(7)->subHours(2),
+                'is_delayed'         => false,
+                'delay_hours'        => 0,
+                'delay_severity'     => 'NONE',
+                'notes'              => 'Pengiriman komponen mesin tekstil tepat waktu ke Singapura.',
+            ]
+        );
+
+        ShipmentItem::firstOrCreate(
+            ['shipment_id' => $shipment2->id, 'item_name' => 'Industrial Textile Valves'],
+            [
+                'quantity'           => 45,
+                'weight_kg'          => 1800.00,
+                'volume_cbm'         => 9.20,
+                'hs_code'            => '8481.80.99',
+                'is_dangerous_goods' => false,
+            ]
+        );
+
+        // Shipment 3: Booked On-Time via Garuda Cargo International (Air Freight)
+        $shipment3 = Shipment::firstOrCreate(
+            ['shipment_number' => 'CT-2026-0893'],
+            [
+                'customer_id'        => $customer->id,
+                'carrier_id'         => $garuda->id,
+                'origin_id'          => $singapore->id,
+                'destination_id'     => $hamburg->id,
+                'status'             => 'BOOKED',
+                'expected_departure' => $now->copy()->addDays(1),
+                'expected_arrival'   => $now->copy()->addDays(4),
+                'estimated_arrival'  => $now->copy()->addDays(4),
+                'is_delayed'         => false,
+                'delay_hours'        => 0,
+                'delay_severity'     => 'NONE',
+                'notes'              => 'Kargo udara instrumen medis prioritas ke Hamburg Hub.',
+            ]
+        );
+
+        ShipmentItem::firstOrCreate(
+            ['shipment_id' => $shipment3->id, 'item_name' => 'Diagnostic Imaging Sensors'],
+            [
+                'quantity'           => 18,
+                'weight_kg'          => 520.00,
+                'volume_cbm'         => 3.40,
+                'hs_code'            => '9018.19.00',
+                'is_dangerous_goods' => false,
+            ]
+        );
     }
 }

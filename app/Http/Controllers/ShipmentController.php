@@ -46,16 +46,25 @@ class ShipmentController extends Controller
         $deliveredCount = (clone $baseQuery)->where('status', 'DELIVERED')->count();
         $delayedCount   = (clone $baseQuery)->where('is_delayed', true)->count();
 
-        // Hitung On-Time Delivery Rate (%)
-        $onTimeRate = $totalShipments > 0 
-            ? round((($totalShipments - $delayedCount) / $totalShipments) * 100, 1) 
+        // Hitung On-Time, Delay Rate & Exception Rate (%) (Slide 10)
+        $onTimeRate = $totalShipments > 0
+            ? round((($totalShipments - $delayedCount) / $totalShipments) * 100, 1)
             : 100.0;
+        $delayRate = $totalShipments > 0
+            ? round(($delayedCount / $totalShipments) * 100, 1)
+            : 0.0;
 
-        // Hitung Kendala / Exceptions yang Masih Terbuka (OPEN / INVESTIGATING)
+        // Hitung Kendala / Exceptions yang Masih Terbuka (OPEN / INVESTIGATING) & Exception Rate
         $scopedShipmentIds = (clone $baseQuery)->pluck('id');
         $openExceptionsCount = ShipmentException::whereIn('shipment_id', $scopedShipmentIds)
             ->whereIn('status', ['OPEN', 'INVESTIGATING'])
             ->count();
+        $shipmentsWithExceptionCount = ShipmentException::whereIn('shipment_id', $scopedShipmentIds)
+            ->distinct('shipment_id')
+            ->count('shipment_id');
+        $exceptionRate = $totalShipments > 0
+            ? round(($shipmentsWithExceptionCount / $totalShipments) * 100, 1)
+            : 0.0;
 
         // =====================================================================
         // 2. DATA UNTUK CHART 1: DISTRIBUSI STATUS (Doughnut Chart)
@@ -102,6 +111,24 @@ class ShipmentController extends Controller
             $query->where('carrier_id', $request->carrier_id);
         }
 
+        // Filter Origin & Destination Port (Slide 10)
+        if ($request->filled('origin_id')) {
+            $query->where('origin_id', $request->origin_id);
+        }
+
+        if ($request->filled('destination_id')) {
+            $query->where('destination_id', $request->destination_id);
+        }
+
+        // Filter Date Range Keberangkatan (Slide 10)
+        if ($request->filled('date_from')) {
+            $query->whereDate('expected_departure', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('expected_departure', '<=', $request->date_to);
+        }
+
         // Filter Keterlambatan
         if ($request->filled('delay_status')) {
             if ($request->delay_status === 'delayed') {
@@ -111,8 +138,12 @@ class ShipmentController extends Controller
             }
         }
 
-        // Server-Side Pagination (Slide 10)
-        $shipments = $query->latest()->paginate(10)->withQueryString();
+        // Sorting & Server-Side Pagination (Slide 10)
+        $allowedSorts = ['created_at', 'expected_departure', 'expected_arrival', 'estimated_arrival', 'delay_hours', 'shipment_number', 'status'];
+        $sortBy = in_array($request->get('sort_by'), $allowedSorts, true) ? $request->get('sort_by') : 'created_at';
+        $sortDir = strtolower((string) $request->get('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $shipments = $query->orderBy($sortBy, $sortDir)->paginate(10)->withQueryString();
 
         // Format REST API JSON (Slide 12)
         if ($request->wantsJson()) {
@@ -123,6 +154,8 @@ class ShipmentController extends Controller
                     'delivered'        => $deliveredCount,
                     'delayed'          => $delayedCount,
                     'on_time_rate'     => $onTimeRate,
+                    'delay_rate'       => $delayRate,
+                    'exception_rate'   => $exceptionRate,
                     'open_exceptions'  => $openExceptionsCount,
                 ],
                 'charts' => [
@@ -133,6 +166,9 @@ class ShipmentController extends Controller
             ]);
         }
 
+        $carriers = $carrierCounts;
+        $locations = Location::orderBy('name')->get();
+
         return view('shipments.index', compact(
             'shipments',
             'totalShipments',
@@ -140,11 +176,17 @@ class ShipmentController extends Controller
             'deliveredCount',
             'delayedCount',
             'onTimeRate',
+            'delayRate',
+            'exceptionRate',
             'openExceptionsCount',
             'statuses',
             'statusChartData',
             'carrierChartLabels',
-            'carrierChartData'
+            'carrierChartData',
+            'carriers',
+            'locations',
+            'sortBy',
+            'sortDir'
         ));
     }
 

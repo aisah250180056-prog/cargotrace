@@ -21,8 +21,10 @@
         <span class="text-xs font-bold text-slate-700 mr-2">Filter Aksi:</span>
         <a href="{{ route('audit-logs.index') }}" class="px-3 py-1 text-xs font-bold rounded-lg {{ !request('action') ? 'bg-blue-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">Semua</a>
         <a href="{{ route('audit-logs.index', ['action' => 'CREATE_SHIPMENT']) }}" class="px-3 py-1 text-xs font-bold rounded-lg {{ request('action') === 'CREATE_SHIPMENT' ? 'bg-blue-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">CREATE_SHIPMENT</a>
+        <a href="{{ route('audit-logs.index', ['action' => 'UPDATE_STATUS']) }}" class="px-3 py-1 text-xs font-bold rounded-lg {{ request('action') === 'UPDATE_STATUS' ? 'bg-blue-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">UPDATE_STATUS</a>
         <a href="{{ route('audit-logs.index', ['action' => 'ADD_TRACKING_EVENT']) }}" class="px-3 py-1 text-xs font-bold rounded-lg {{ request('action') === 'ADD_TRACKING_EVENT' ? 'bg-blue-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">ADD_TRACKING_EVENT</a>
         <a href="{{ route('audit-logs.index', ['action' => 'LOG_EXCEPTION']) }}" class="px-3 py-1 text-xs font-bold rounded-lg {{ request('action') === 'LOG_EXCEPTION' ? 'bg-blue-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">LOG_EXCEPTION</a>
+        <a href="{{ route('audit-logs.index', ['action' => 'UPDATE_EXCEPTION_STATUS']) }}" class="px-3 py-1 text-xs font-bold rounded-lg {{ request('action') === 'UPDATE_EXCEPTION_STATUS' ? 'bg-blue-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">UPDATE_EXCEPTION_STATUS</a>
     </div>
 
     <!-- Tabel Audit Log -->

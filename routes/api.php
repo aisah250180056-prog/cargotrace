@@ -42,6 +42,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // Carriers & Locations Endpoints
     Route::get('/carriers', [CarrierController::class, 'index']);
     Route::get('/locations', [LocationController::class, 'index']);
+
+    // Notifications Endpoints (Slide 10)
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
+    Route::patch('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
     
     Route::middleware('role:admin')->group(function () {
         Route::post('/carriers', [CarrierController::class, 'store']);

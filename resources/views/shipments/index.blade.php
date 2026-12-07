@@ -34,7 +34,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
             </div>
             <div class="text-2xl font-black text-amber-900 mt-1">{{ $delayedCount }}</div>
-            <p class="text-[10px] text-amber-800 mt-0.5 font-medium">ETA > Expected</p>
+            <p class="text-[10px] text-amber-800 mt-0.5 font-bold">Delay Rate: {{ $delayRate }}%</p>
         </div>
 
         <!-- 4. Delivered: Aksen Hijau Emerald -->
@@ -54,7 +54,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
             </div>
             <div class="text-2xl font-black text-red-900 mt-1">{{ $openExceptionsCount }}</div>
-            <p class="text-[10px] text-red-800 mt-0.5 font-medium">Open Exceptions</p>
+            <p class="text-[10px] text-red-800 mt-0.5 font-bold">Exception Rate: {{ $exceptionRate }}%</p>
         </div>
 
         <!-- 6. On-Time Rate: Aksen Hitam & Hijau -->
@@ -109,44 +109,97 @@
     <div class="bg-white border-2 border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         
         <!-- Controls Header -->
-        <div class="p-4 border-b-2 border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50">
-            <div>
-                <h2 class="text-sm font-black text-blue-950">Daftar Pengiriman Kargo</h2>
-                <p class="text-xs text-slate-500 font-medium">Menampilkan kargo aktif sesuai wewenang role: <strong class="text-black uppercase">{{ auth()->user()->role }}</strong></p>
-            </div>
-
-            <!-- Filter & Search Form -->
-            <form action="{{ route('shipments.index') }}" method="GET" class="flex flex-wrap items-center gap-2">
-                <!-- Search Input -->
-                <div class="relative">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari No. Resi..." class="bg-white border-2 border-slate-300 text-xs font-medium rounded-xl pl-3 pr-3 py-2 text-black focus:outline-none focus:border-blue-950 w-48 transition">
+        <div class="p-4 border-b-2 border-slate-200 space-y-3 bg-slate-50">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-black text-blue-950">Daftar Pengiriman Kargo</h2>
+                    <p class="text-xs text-slate-500 font-medium">Menampilkan kargo aktif sesuai wewenang role: <strong class="text-black uppercase">{{ auth()->user()->role }}</strong></p>
                 </div>
 
+                <!-- Tombol Buat Shipment Baru (Biru Tua) -->
+                @if (auth()->user()->isAdmin() || auth()->user()->isOperator())
+                <a href="{{ route('shipments.create') }}" class="px-4 py-2 bg-blue-950 hover:bg-black text-white rounded-xl text-xs font-black inline-flex items-center space-x-1 shadow-md transition border border-slate-900 self-start sm:self-auto">
+                    <span>➕ Buat Shipment</span>
+                </a>
+                @endif
+            </div>
+
+            <!-- Filter, Search, Date Range & Sorting Form (Slide 10) -->
+            <form action="{{ route('shipments.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                <!-- Search Input -->
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari No. Resi / Catatan..." class="bg-white border-2 border-slate-300 text-xs font-medium rounded-xl px-3 py-2 text-black focus:outline-none focus:border-blue-950 transition">
+
                 <!-- Status Filter -->
-                <select name="status" onchange="this.form.submit()" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
+                <select name="status" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
                     <option value="">Semua Status</option>
                     @foreach ($statuses as $st)
                         <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ $st }}</option>
                     @endforeach
                 </select>
 
+                <!-- Carrier Filter -->
+                <select name="carrier_id" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
+                    <option value="">Semua Maskapai</option>
+                    @foreach ($carriers as $carrier)
+                        <option value="{{ $carrier->id }}" {{ (string) request('carrier_id') === (string) $carrier->id ? 'selected' : '' }}>{{ $carrier->name }}</option>
+                    @endforeach
+                </select>
+
+                <!-- Origin Filter -->
+                <select name="origin_id" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
+                    <option value="">Semua Pelabuhan Asal</option>
+                    @foreach ($locations as $loc)
+                        <option value="{{ $loc->id }}" {{ (string) request('origin_id') === (string) $loc->id ? 'selected' : '' }}>{{ $loc->unlocode }} - {{ $loc->city }}</option>
+                    @endforeach
+                </select>
+
+                <!-- Destination Filter -->
+                <select name="destination_id" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
+                    <option value="">Semua Pelabuhan Tujuan</option>
+                    @foreach ($locations as $loc)
+                        <option value="{{ $loc->id }}" {{ (string) request('destination_id') === (string) $loc->id ? 'selected' : '' }}>{{ $loc->unlocode }} - {{ $loc->city }}</option>
+                    @endforeach
+                </select>
+
                 <!-- Delay Condition Filter -->
-                <select name="delay_status" onchange="this.form.submit()" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
-                    <option value="">Semua Kondisi</option>
+                <select name="delay_status" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
+                    <option value="">Semua Kondisi Delay</option>
                     <option value="on_time" {{ request('delay_status') === 'on_time' ? 'selected' : '' }}>Tepat Waktu (On Time)</option>
                     <option value="delayed" {{ request('delay_status') === 'delayed' ? 'selected' : '' }}>Mengalami Keterlambatan</option>
                 </select>
 
-                <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition shadow-sm">
-                    Cari
-                </button>
+                <!-- Date From -->
+                <input type="date" name="date_from" value="{{ request('date_from') }}" title="Tanggal Berangkat Dari" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
 
-                <!-- Tombol Buat Shipment Baru (Biru Tua) -->
-                @if (auth()->user()->isAdmin() || auth()->user()->isOperator())
-                <a href="{{ route('shipments.create') }}" class="px-4 py-2 bg-blue-950 hover:bg-black text-white rounded-xl text-xs font-black flex items-center space-x-1 shadow-md transition border border-slate-900">
-                    <span>➕ Buat Shipment</span>
-                </a>
-                @endif
+                <!-- Date To -->
+                <input type="date" name="date_to" value="{{ request('date_to') }}" title="Tanggal Berangkat Sampai" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
+
+                <!-- Sorting -->
+                <div class="flex gap-1.5">
+                    <select name="sort_by" class="flex-1 bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-2.5 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
+                        <option value="created_at" {{ $sortBy === 'created_at' ? 'selected' : '' }}>Urut: Terbaru</option>
+                        <option value="expected_departure" {{ $sortBy === 'expected_departure' ? 'selected' : '' }}>Urut: Tgl Berangkat</option>
+                        <option value="expected_arrival" {{ $sortBy === 'expected_arrival' ? 'selected' : '' }}>Urut: Expected Arrival</option>
+                        <option value="delay_hours" {{ $sortBy === 'delay_hours' ? 'selected' : '' }}>Urut: Durasi Delay</option>
+                        <option value="shipment_number" {{ $sortBy === 'shipment_number' ? 'selected' : '' }}>Urut: No. Resi</option>
+                    </select>
+                    <select name="sort_dir" class="bg-white border-2 border-slate-300 text-xs font-bold rounded-xl px-2 py-2 text-slate-800 focus:outline-none focus:border-blue-950">
+                        <option value="desc" {{ $sortDir === 'desc' ? 'selected' : '' }}>↓ Desc</option>
+                        <option value="asc" {{ $sortDir === 'asc' ? 'selected' : '' }}>↑ Asc</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition shadow-sm">
+                        🔍 Terapkan
+                    </button>
+                    @if(request()->hasAny(['q','status','carrier_id','origin_id','destination_id','delay_status','date_from','date_to','sort_by','sort_dir']))
+                    <a href="{{ route('shipments.index') }}" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-300 rounded-xl text-xs font-bold transition">
+                        Reset
+                    </a>
+                    @endif
+                </div>
             </form>
         </div>
 

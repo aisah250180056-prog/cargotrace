@@ -40,14 +40,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
     Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
 
-    // Khusus Admin (Role Protection via RoleMiddleware - Slide 05)
+    // 3. In-App Notifications (Slide 10)
+    Route::patch('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
+
+    // Khusus Admin (Role Protection via RoleMiddleware - Slide 05 & 10)
     Route::middleware('role:admin')->group(function () {
         Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store');
         Route::post('/locations', [LocationController::class, 'store'])->name('locations.store');
-        Route::middleware('role:admin')->group(function () {
-        Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store');
-        Route::post('/locations', [LocationController::class, 'store'])->name('locations.store');
         Route::get('/audit-logs', [\App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs.index');
-    });
     });
 });

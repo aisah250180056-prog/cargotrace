@@ -83,14 +83,34 @@
                     <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border-2 border-slate-200 rounded-xl shadow-2xl p-3 z-50 space-y-2 text-xs">
                         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                             <span class="font-extrabold text-blue-950">Notifikasi Kargo</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold">{{ $unreadNotifs->count() }} baru</span>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold">{{ $unreadNotifs->count() }} baru</span>
+                                @if ($unreadNotifs->count() > 0)
+                                    <form action="{{ route('notifications.readAll') }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="text-[10px] font-bold text-blue-950 hover:underline">Tandai semua</button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
                         <div class="max-h-60 overflow-y-auto space-y-2">
                             @forelse ($unreadNotifs as $notif)
-                                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 space-y-1">
-                                    <div class="font-bold text-amber-950">{{ $notif->title }}</div>
+                                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 space-y-1.5">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="font-bold text-amber-950">{{ $notif->title }}</div>
+                                        <form action="{{ route('notifications.read', $notif->id) }}" method="POST" class="shrink-0">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" title="Tandai dibaca" class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-amber-400 text-amber-950 hover:bg-amber-100 font-bold">✓</button>
+                                        </form>
+                                    </div>
                                     <p class="text-[11px] text-slate-700">{{ $notif->message }}</p>
-                                    <div class="text-[9px] text-slate-500 font-medium">{{ $notif->created_at->diffForHumans() }}</div>
+                                    <div class="flex items-center justify-between text-[9px] text-slate-500 font-medium">
+                                        <span>{{ $notif->created_at->diffForHumans() }}</span>
+                                        @if ($notif->shipment_id)
+                                            <a href="{{ route('shipments.show', $notif->shipment_id) }}" class="text-blue-950 font-bold hover:underline">Lihat Kargo ➔</a>
+                                        @endif
+                                    </div>
                                 </div>
                             @empty
                                 <p class="text-slate-500 text-center py-3 text-[11px]">Tidak ada notifikasi baru.</p>

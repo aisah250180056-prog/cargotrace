@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\Notification;
 use App\Models\Shipment;
 use App\Models\TrackingEvent;
 use Carbon\Carbon;
@@ -130,6 +131,18 @@ class ShipmentService
                 'new_values'  => ['status' => $newStatus, 'notes' => $notes],
                 'ip_address'  => request()->ip() ?? '127.0.0.1',
             ]);
+
+            // Kirim notifikasi in-app ke customer jika status benar-benar berubah (Slide 10)
+            if ($oldStatus !== $newStatus && $shipment->customer_id) {
+                Notification::create([
+                    'user_id'     => $shipment->customer_id,
+                    'shipment_id' => $shipment->id,
+                    'type'        => 'STATUS_CHANGE',
+                    'title'       => "Pembaruan Status {$shipment->shipment_number}: {$newStatus}",
+                    'message'     => "Status pengiriman kargo Anda telah diperbarui dari {$oldStatus} menjadi {$newStatus}.",
+                    'is_read'     => false,
+                ]);
+            }
 
             return $shipment;
         });
