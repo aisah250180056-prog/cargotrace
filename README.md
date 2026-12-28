@@ -3,16 +3,16 @@
 > **Web Programming 2 • Final Term Project (UAS)**  
 > *An enterprise-grade logistics visibility platform built with Laravel 12, MySQL, REST API, Tailwind CSS, Leaflet.js, Open-Meteo Weather API, Chart.js, and Service Layer architecture.*
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Railway-0B0D0E?style=flat&logo=railway&logoColor=white)](https://cargotrace-production-0e21de7e.up.railway.app)
-[![API Status](https://img.shields.io/badge/API-Operational-brightgreen?style=flat)](https://cargotrace-production-0e21de7e.up.railway.app/api/shipments)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=flat&logo=vercel&logoColor=white)](https://cargotrace-lovat.vercel.app)
+[![API Status](https://img.shields.io/badge/API-Operational-brightgreen?style=flat)](https://cargotrace-lovat.vercel.app/api/shipments)
 [![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat&logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat&logo=php&logoColor=white)](https://php.net)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
 [![Leaflet](https://img.shields.io/badge/Leaflet.js-Mapping-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com)
-[![Tests](https://img.shields.io/badge/PHPUnit-12%20Passed%20(38%20Assertions)-brightgreen?style=flat&logo=php)](tests)
+[![Tests](https://img.shields.io/badge/PHPUnit-19%20Passed%20(80%20Assertions)-brightgreen?style=flat&logo=php)](tests)
 
-> 🌐 **Live Production URL:** [https://cargotrace-production-0e21de7e.up.railway.app](https://cargotrace-production-0e21de7e.up.railway.app)  
-> *Deployed & hosted 24/7 on Railway via Docker + Apache + PHP 8.2 with instant 1-Click Demo Login.*
+> 🌐 **Live Production URL:** [https://cargotrace-lovat.vercel.app](https://cargotrace-lovat.vercel.app)  
+> *Deployed & hosted 24/7 on Vercel Cloud (PHP 8.4 Serverless + Edge CDN) with instant 1-Click Demo Login.*
 
 ---
 
@@ -209,26 +209,26 @@ Open your browser at `http://127.0.0.1:8000`.
 
 ---
 
-## 🌐 Live Cloud Deployment (Railway Production)
+## 🌐 Live Cloud Deployment (Vercel Production)
 
-CargoTrace is fully deployed and accessible 24/7 on Railway using a multi-stage Docker container architecture:
+CargoTrace is fully deployed and accessible 24/7 on Vercel Cloud with Edge CDN static acceleration and PHP 8.4 serverless execution:
 
-🔗 **Production URL:** [https://cargotrace-production-0e21de7e.up.railway.app](https://cargotrace-production-0e21de7e.up.railway.app)
+🔗 **Production URL:** [https://cargotrace-lovat.vercel.app](https://cargotrace-lovat.vercel.app)
 
-### Active Deployment Stack on Railway:
-- **Runtime:** Docker Container (`php:8.2-apache` + `Node 20` Vite Build)
-- **Web Server:** Apache 2.4 with `mod_rewrite` enabled and HTTPS forced via SSL reverse proxy
-- **Database:** Automated database migration and seeder provisioning on container startup
-- **REST API Base URL:** `https://cargotrace-production-0e21de7e.up.railway.app/api`
+### Active Deployment Stack on Vercel:
+- **Runtime:** Vercel Serverless PHP 8.4 (`vercel-php@0.8.0`) + Edge Static Asset Delivery
+- **Security & SSL:** Automatic HTTPS enforced via SSL reverse proxy & encrypted cookie session
+- **Database:** Automated SQLite database provisioning and seeding (`database/seed.sqlite`)
+- **REST API Base URL:** `https://cargotrace-lovat.vercel.app/api`
 
 ### Cloud Environment Configuration:
 The deployment utilizes the following production environment settings:
 - `APP_ENV=production`
 - `APP_DEBUG=false`
-- `APP_URL=https://cargotrace-production-0e21de7e.up.railway.app`
-- `SESSION_DRIVER=database`
-- `CACHE_STORE=database`
-- `SANCTUM_STATEFUL_DOMAINS=cargotrace-production-0e21de7e.up.railway.app`
+- `APP_URL=https://cargotrace-lovat.vercel.app`
+- `SESSION_DRIVER=cookie`
+- `CACHE_STORE=file`
+- `SANCTUM_STATEFUL_DOMAINS=cargotrace-lovat.vercel.app`
 
 ---
 

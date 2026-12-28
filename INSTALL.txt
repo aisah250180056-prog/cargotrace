@@ -111,8 +111,8 @@ Hasil yang diharapkan: seluruh 19 test cases (80 assertions) berstatus PASS.
 1. Buka aplikasi Postman dan klik tombol "Import".
 2. Pilih file cargotrace_postman_collection.json di root direktori proyek.
 3. Ubah collection variable "baseUrl" menjadi http://127.0.0.1:8000 (untuk lokal)
-   atau gunakan nilai default https://cargotrace-production-0e21de7e.up.railway.app
-   (untuk server live Railway).
+   atau gunakan nilai default https://cargotrace-lovat.vercel.app
+   (untuk server live Vercel).
 4. Jalankan request "Login" terlebih dahulu agar Bearer Token Sanctum tersimpan
    otomatis ke variabel {{token}}.
 

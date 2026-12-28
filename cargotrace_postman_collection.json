@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "cargotrace-api-v1",
     "name": "CargoTrace REST API Collection",
-    "description": "Koleksi resmi REST API CargoTrace untuk Pengujian & Penilaian Final UAS Pemrograman Web 2.\nDefault baseUrl mengarah ke live production Railway (bisa diganti ke http://127.0.0.1:8000 untuk pengujian lokal).\nMendukung autentikasi Laravel Sanctum, manajemen kargo (CRUD + State Machine), tracking event, penanganan exception, notifikasi, dan integrasi cuaca Open-Meteo.",
+    "description": "Koleksi resmi REST API CargoTrace untuk Pengujian & Penilaian Final UAS Pemrograman Web 2.\nDefault baseUrl mengarah ke live production Vercel (bisa diganti ke http://127.0.0.1:8000 untuk pengujian lokal).\nMendukung autentikasi Laravel Sanctum, manajemen kargo (CRUD + State Machine), tracking event, penanganan exception, notifikasi, dan integrasi cuaca Open-Meteo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://cargotrace-production-0e21de7e.up.railway.app",
+      "value": "https://cargotrace-lovat.vercel.app",
       "type": "string"
     },
     {
