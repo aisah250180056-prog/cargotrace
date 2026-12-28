@@ -223,6 +223,7 @@
                         <td class="px-4 py-3.5 font-mono font-black text-blue-950">
                             {{ $shipment->shipment_number }}
                         </td>
+                        
                         <td class="px-4 py-3.5">
                             <div class="font-bold text-slate-900">{{ $shipment->customer->name }}</div>
                             <div class="text-[11px] text-slate-500 font-medium">{{ $shipment->items->count() }} item kargo tercatat</div>

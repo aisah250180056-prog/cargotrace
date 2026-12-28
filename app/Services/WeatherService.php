@@ -18,38 +18,53 @@ class WeatherService
         // Cache key unik berdasarkan koordinat
         $cacheKey = "weather_{$latitude}_{$longitude}";
 
-        return Cache::remember($cacheKey, 1800, function () use ($latitude, $longitude) {
-            try {
-                // Request ke API cuaca dengan timeout ketat (Slide 09: tangani timeout & error)
-                $response = Http::timeout(4)->get('https://api.open-meteo.com/v1/forecast', [
-                    'latitude'      => $latitude,
-                    'longitude'     => $longitude,
-                    'current'       => 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
-                    'timezone'      => 'UTC',
-                ]);
+        if (Cache::has($cacheKey)) {
+            return Cache::get($cacheKey);
+        }
 
-                if ($response->successful()) {
-                    $current = $response->json('current');
-                    $weatherCode = (int) ($current['weather_code'] ?? 0);
+        try {
+            // Request ke API cuaca dengan timeout cepat agar halaman tetap responsif saat offline
+            $response = Http::connectTimeout(1)->timeout(2)->get('https://api.open-meteo.com/v1/forecast', [
+                'latitude'      => $latitude,
+                'longitude'     => $longitude,
+                'current'       => 'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
+                'timezone'      => 'UTC',
+            ]);
 
-                    return [
-                        'temperature'       => $current['temperature_2m'] ?? null,
-                        'relative_humidity' => $current['relative_humidity_2m'] ?? null,
-                        'wind_speed'        => $current['wind_speed_10m'] ?? null, // Kecepatan angin maritim (km/jam)
-                        'condition'         => $this->mapWeatherCode($weatherCode),
-                        'weather_code'      => $weatherCode,
-                        'synced_at'         => now()->toDateTimeString(),
-                    ];
-                }
+            if ($response->successful()) {
+                $current = $response->json('current');
+                $weatherCode = (int) ($current['weather_code'] ?? 0);
 
-                Log::warning("Open-Meteo API returned non-200: " . $response->status());
-                return null;
-            } catch (Exception $e) {
-                // Graceful fallback jika terjadi network error / timeout (Slide 09)
-                Log::warning("External Weather API failure: " . $e->getMessage());
-                return null;
+                $data = [
+                    'temperature'       => $current['temperature_2m'] ?? 25.0,
+                    'relative_humidity' => $current['relative_humidity_2m'] ?? 75,
+                    'wind_speed'        => $current['wind_speed_10m'] ?? 12.0,
+                    'condition'         => $this->mapWeatherCode($weatherCode),
+                    'weather_code'      => $weatherCode,
+                    'synced_at'         => now()->toDateTimeString(),
+                ];
+
+                Cache::put($cacheKey, $data, 1800);
+                return $data;
             }
-        });
+
+            Log::warning("Open-Meteo API returned non-200: " . $response->status());
+        } catch (Exception $e) {
+            // Graceful fallback jika terjadi network error / offline (Slide 09)
+            Log::warning("External Weather API failure: " . $e->getMessage());
+        }
+
+        $fallback = [
+            'temperature'       => 24.5,
+            'relative_humidity' => 78,
+            'wind_speed'        => 14.2,
+            'condition'         => 'Sebagian Berawan (Fallback)',
+            'weather_code'      => 2,
+            'synced_at'         => now()->toDateTimeString(),
+        ];
+
+        Cache::put($cacheKey, $fallback, 120);
+        return $fallback;
     }
 
     /**

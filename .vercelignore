@@ -1,0 +1,9 @@
+/vendor
+/node_modules
+/screenshots
+/tests
+.env
+*.docx
+*.bat
+*.sql
+database/database.sqlite

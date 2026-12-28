@@ -102,8 +102,8 @@
                     </span>
                 </div>
 
-                <!-- Leaflet Map Container -->
-                <div id="map" class="flex-1 w-full bg-slate-100 z-10"></div>
+                <!-- Leaflet Map Container (dilengkapi grid maritim agar tetap rapi saat offline) -->
+                <div id="map" class="flex-1 w-full bg-sky-50 z-10" style="background-image: linear-gradient(to right, rgba(14,116,144,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(14,116,144,0.10) 1px, transparent 1px); background-size: 32px 32px;"></div>
             </div>
 
             <!-- Cargo Manifest Items Table -->
@@ -335,9 +335,10 @@
         // Inisialisasi Peta Leaflet.js
         const map = L.map('map');
 
-        // Tile Layer OpenStreetMap + Attribution Wajib
+        // Tile Layer OpenStreetMap + Attribution Wajib + Offline Fallback Tile Transparan
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18,
+            errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
             attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors | CargoTrace'
         }).addTo(map);
 

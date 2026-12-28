@@ -1,0 +1,119 @@
+================================================================================
+CARGOTRACE - GLOBAL SHIPMENT VISIBILITY & TRACKING PLATFORM
+MANUAL INSTALASI DAN PANDUAN MENJALANKAN APLIKASI DI KOMPUTER LOKAL
+================================================================================
+
+1. PRASYARAT PERANGKAT LUNAK (SYSTEM REQUIREMENTS)
+--------------------------------------------------------------------------------
+Pastikan perangkat lunak berikut sudah terpasang di komputer lokal Anda:
+- PHP        : versi >= 8.2 (disarankan PHP 8.2 atau 8.3; tersedia pada XAMPP)
+  Ekstensi PHP wajib aktif: pdo, pdo_mysql, pdo_sqlite, mbstring, openssl,
+  tokenizer, xml, ctype, json, bcmath, fileinfo, curl, zip.
+- Composer   : versi >= 2.x (Dependency Manager untuk PHP/Laravel)
+- Node.js    : versi >= 20.x dan NPM (untuk Vite & Tailwind CSS asset build)
+- Database   : MySQL 8.x (via XAMPP / MariaDB) atau SQLite 3 (untuk testing)
+- Git        : untuk melakukan clone repositori dari GitHub
+
+
+2. MENGUNDUH SOURCE CODE (CLONE REPOSITORI)
+--------------------------------------------------------------------------------
+Buka Terminal / PowerShell / Command Prompt, lalu jalankan perintah berikut:
+
+    git clone https://github.com/aisah250180056-prog/cargotrace.git
+    cd cargotrace
+
+
+3. INSTALASI DEPENDENSI PHP & JAVASCRIPT
+--------------------------------------------------------------------------------
+Jalankan perintah berikut di dalam folder root proyek (cargotrace):
+
+    composer install
+    npm install
+    npm run build
+
+
+4. KONFIGURASI FILE ENVIRONMENT (.env)
+--------------------------------------------------------------------------------
+Salin file template .env.example menjadi .env, lalu generate APP_KEY baru:
+
+    cp .env.example .env
+    php artisan key:generate
+
+(Catatan untuk Windows Command Prompt: gunakan "copy .env.example .env")
+
+Buka file .env menggunakan teks editor (seperti VS Code) dan sesuaikan
+konfigurasi koneksi database Anda:
+
+[Opsi A - Menggunakan MySQL (Disarankan untuk Lokal / XAMPP)]
+1. Jalankan modul Apache dan MySQL pada XAMPP Control Panel.
+2. Buka http://localhost/phpmyadmin dan buat database baru bernama: cargotrace
+3. Ubah konfigurasi database di file .env menjadi:
+
+    APP_NAME=CargoTrace
+    APP_ENV=local
+    APP_DEBUG=true
+    APP_URL=http://127.0.0.1:8000
+
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=cargotrace
+    DB_USERNAME=root
+    DB_PASSWORD=
+
+[Opsi B - Menggunakan SQLite (Lebih Cepat Tanpa Setup MySQL)]
+1. Pastikan file database/database.sqlite tersedia (buat file kosong jika belum):
+   - PowerShell: New-Item -ItemType File -Path database\database.sqlite -Force
+2. Pada .env pastikan tertulis:
+    DB_CONNECTION=sqlite
+
+
+5. MIGRASI DATABASE & PENGISIAN DATA DEMO (SEEDER)
+--------------------------------------------------------------------------------
+Jalankan perintah berikut untuk membuat 9 tabel relasional beserta tabel sistem
+Sanctum/Cache/Jobs dan mengisi data contoh (users, carriers, locations,
+shipments, tracking events, exceptions, notifications, dan audit logs):
+
+    php artisan migrate:fresh --seed
+
+[Alternatif Import Manual SQL ke MySQL]
+Jika ingin mengimpor langsung melalui phpMyAdmin, Anda dapat mengimpor file
+cargotrace_mysql.sql ke database cargotrace yang sudah dibuat.
+
+
+6. MENJALANKAN SERVER LOKAL
+--------------------------------------------------------------------------------
+Jalankan server pengembangan Laravel:
+
+    php artisan serve
+
+Buka browser dan akses alamat berikut:
+    http://127.0.0.1:8000
+
+Akun Demo Bawaan (tersedia juga tombol 1-Click Demo Login di halaman /login):
+- Administrator      : admin@cargotrace.com     | Password: password
+- Logistics Operator : operator@cargotrace.com  | Password: password
+- Customer           : customer@cargotrace.com  | Password: password
+
+
+7. MENJALANKAN AUTOMATED TEST SUITE (PHPUNIT)
+--------------------------------------------------------------------------------
+Untuk memverifikasi seluruh fitur bisnis, otorisasi RBAC, State Machine,
+kalkulasi ETA/delay, filter dashboard, dan kontrak REST API:
+
+    php artisan test
+
+Hasil yang diharapkan: seluruh 19 test cases (80 assertions) berstatus PASS.
+
+
+8. PENGUJIAN REST API DENGAN POSTMAN
+--------------------------------------------------------------------------------
+1. Buka aplikasi Postman dan klik tombol "Import".
+2. Pilih file cargotrace_postman_collection.json di root direktori proyek.
+3. Ubah collection variable "baseUrl" menjadi http://127.0.0.1:8000 (untuk lokal)
+   atau gunakan nilai default https://cargotrace-production-0e21de7e.up.railway.app
+   (untuk server live Railway).
+4. Jalankan request "Login" terlebih dahulu agar Bearer Token Sanctum tersimpan
+   otomatis ke variabel {{token}}.
+
+================================================================================

@@ -24,3 +24,6 @@ Homestead.yaml
 Thumbs.db
 /database/*.sqlite
 /database/*.sqlite-journal
+!/database/seed.sqlite
+*.docx
+JALANKAN_CARGOTRACE.bat
